@@ -4,164 +4,369 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kulhudhuffushi City Live Camera</title>
-<meta name="description" content="Live camera view of Kulhudhuffushi City, facing south-east, with live wind. A project by eehaab.com">
 <style>
-  html, body { margin: 0; min-height: 100%; background: #0b0b0c; color: #eee; font-family: system-ui, -apple-system, sans-serif; }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 12px; }
-  header { margin: 10px 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  h1 { font-size: 20px; margin: 0; font-weight: 600; }
-  .live { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.55); border: 1px solid #ff2a2a55; color: #ff3b3b; font-weight: 700; font-size: 13px; letter-spacing: 1px; padding: 4px 10px; border-radius: 999px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a; animation: blink 1s infinite; }
-  .live span.t { animation: blink 1s infinite; }
-  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
-  .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
-  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .badges { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
-  .facing { display: inline-flex; align-items: center; background: rgba(0,0,0,.55); border: 1px solid #ffffff33; color: #ddd; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
-
-  details.wx { margin-top: 12px; }
-  details.wx > summary { cursor: pointer; list-style: none; background: #141416; border: 1px solid #232327; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
-  details.wx > summary::-webkit-details-marker { display: none; }
-  details.wx > summary::after { content: "\25BE"; color: #8a8a8f; transition: transform .2s; }
-  details.wx[open] > summary::after { transform: rotate(180deg); }
-  .windpanel { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; background: #141416; border: 1px solid #232327; border-radius: 12px; padding: 14px; }
-  .dial { flex: none; width: 230px; height: 230px; }
-  .dial svg { width: 100%; height: 100%; display: block; }
-  .dial .needle { transition: transform .8s cubic-bezier(.3,1.4,.5,1); transform-origin: 100px 100px; }
-  .stats { flex: 1; min-width: 210px; }
-  .bf { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #222; margin-bottom: 10px; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
-  .row .k { font-size: 13px; color: #8a8a8f; }
-  .row .n { font-size: 15px; }
-  .row .n b { font-size: 24px; font-weight: 700; }
-  .bar { position: relative; height: 8px; border-radius: 6px; background: #232327; margin-top: 4px; overflow: hidden; }
-  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; transition: width .8s, background .8s; }
-  .scale { display: flex; justify-content: space-between; font-size: 10px; color: #55555b; margin-top: 3px; }
-  .rel { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #232327; font-size: 13px; }
-  .rel .k { color: #8a8a8f; }
-  .arrow { display: inline-block; transition: transform .6s; }
-  .wind-note { font-size: 12px; color: #6f6f75; text-align: center; margin-top: 6px; }
-  footer { font-size: 13px; color: #8a8a8f; margin: 14px 0 20px; text-align: center; }
-  footer a { color: #8ab4ff; text-decoration: none; }
+  :root { --bg:#0b0b0c; --fg:#eee; --card:#141416; --line:#232327; --mut:#8a8a8f; --axis:#6f6f75; --sel:#1a2030; --night:#070710; --tipbg:#000d; --ovbg:#0b0b0cf2; --btn:#3a3a42; --link:#8ab4ff;
+    --rain:#4f9cf7; --wind:#34c98a; --gust:#f08a3c; --sun:#e8b53a; --dial:#101013; --tick:#3a3a42; color-scheme:dark; }
+  [data-theme=light] { --bg:#f2f4f8; --fg:#16181d; --card:#ffffff; --line:#dfe3ea; --mut:#5f6672; --axis:#5f6672; --sel:#e6eefc; --night:#dfe3f0; --tipbg:#fffffff0; --ovbg:#f2f4f8f2; --btn:#c3c9d4; --link:#1a5fd0;
+    --rain:#2563eb; --wind:#0f9d6a; --gust:#d9731a; --sun:#c98a00; --dial:#f6f8fc; --tick:#b5bcc8; color-scheme:light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Sinhala","Noto Sans Tamil","Noto Sans Malayalam",sans-serif; }
+  body.dv { font-family:"Faruma","MV Boli","Noto Sans Thaana","Thaana Unicode Std",system-ui,sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  h2 { font-size: 18px; margin: 4px 0 2px; }
+  .sub { font-size: 12px; color: var(--mut); }
+  .sec { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:22px 2px 10px; padding-top:16px; border-top:1px solid var(--line); }
+  .sec h3 { margin:0; font-size:13px; font-weight:600; color:var(--mut); }
+  .lang svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .lang { display:inline-flex; align-items:center; gap:6px; background:var(--card); color:var(--fg); border:1px solid var(--btn); border-radius:999px; padding:6px 14px; font-size:14px; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; direction:ltr; }
+  .day { flex:none; width:78px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 4px; text-align:center; cursor:pointer; color:var(--fg); font:inherit; }
+  .day .n { font-size:12px; font-weight:700; line-height:1.4; }
+  .day .d { font-size:10px; color:var(--mut); line-height:1.4; }
+  .day .i { height:28px; margin:4px 0; display:flex; align-items:center; justify-content:center; } .day .i svg { width:26px; height:26px; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .day .t { font-size:12px; font-weight:600; }
+  .day .r { font-size:10px; color:var(--rain); min-height:12px; font-weight:600; }
+  .day.sel { border-color:var(--link); background:var(--sel); }
+  .day.past { opacity:.7; }
+  .cards { display:grid; grid-template-columns: repeat(4,1fr); gap:8px; margin:12px 0; }
+  .c { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 12px 10px; text-align:start; }
+  .c .k::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-inline-end:6px; background:var(--mut); vertical-align:1px; }
+  .c.r .k::before { background:var(--rain); } .c.w .k::before { background:var(--wind); } .c.s .k::before { background:var(--sun); }
+  .c .k { font-size:11px; color:var(--mut); line-height:1.4; }
+  .c .v { font-size:20px; font-weight:600; margin-top:4px; }
+  .c .u { font-size:11px; color:var(--mut); font-weight:400; }
+  .c .x { font-size:11px; color:var(--mut); margin-top:1px; }
+  .chart { position:relative; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 6px 4px; touch-action:pan-y; }
+  .chart svg { width:100%; height:auto; display:block; direction:ltr; }
+  .tip { position:absolute; top:34px; left:50%; transform:translateX(-50%); background:var(--tipbg); border:1px solid var(--btn); border-radius:8px; padding:6px 10px; font-size:12px; line-height:1.6; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .15s; z-index:3; }
+  .head { padding:2px 8px 6px; font-size:14px; font-weight:600; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:11px; color:var(--mut); padding:4px 8px 8px; }
+  .legend i { display:inline-block; width:12px; height:10px; border-radius:3px; margin-inline-end:5px; vertical-align:-1px; }
+  .note { font-size:11px; color:var(--axis); text-align:center; margin-top:8px; }
+  .axis { font-size:10px; fill:var(--axis); }
+  /* language picker */
+  .ov { position:fixed; inset:0; background:var(--ovbg); z-index:10; display:none; align-items:center; justify-content:center; padding:16px; }
+  .ov.on { display:flex; }
+  .ov .box { width:100%; max-width:420px; text-align:center; }
+  .ov h3 { margin:0 0 4px; font-size:20px; }
+  .ov p { margin:0 0 16px; color:var(--mut); font-size:13px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid button { background:var(--card); color:var(--fg); border:1px solid var(--btn); border-radius:12px; padding:14px 8px; font-size:18px; cursor:pointer; font-family:inherit; }
+  .grid button:hover, .grid button:active { border-color:var(--link); background:var(--sel); }
+  .site { margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .site h1 { font-size:20px; margin:0; font-weight:600; }
+  .btns { display:flex; gap:6px; }
+  .video { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; border:1px solid var(--line); overflow:hidden; }
+  .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .badges { position:absolute; top:10px; left:10px; z-index:2; display:flex; gap:6px; flex-wrap:wrap; pointer-events:none; direction:ltr; }
+  .live { display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,.6); border:1px solid #ff2a2a55; color:#ff3b3b; font-weight:700; font-size:13px; letter-spacing:1px; padding:4px 10px; border-radius:999px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#ff2a2a; box-shadow:0 0 8px #ff2a2a; animation:blink 1s infinite; }
+  .live .t { animation:blink 1s infinite; }
+  @keyframes blink { 0%,49% { opacity:1; } 50%,100% { opacity:.15; } }
+  .facing { background:rgba(0,0,0,.6); border:1px solid #ffffff33; color:#ddd; font-weight:600; font-size:12px; padding:4px 10px; border-radius:999px; }
+  details.wx { margin-top:12px; }
+  details.wx > summary { cursor:pointer; list-style:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:14px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  details.wx > summary::-webkit-details-marker { display:none; }
+  details.wx > summary::after { content:"\25BE"; color:var(--mut); transition:transform .2s; }
+  details.wx[open] > summary::after { transform:rotate(180deg); }
+  .windpanel { margin-top:0; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .dial { flex:none; width:200px; height:200px; } .dial svg { width:100%; height:100%; display:block; direction:ltr; }
+  .dial .needle { transition:transform .8s cubic-bezier(.3,1.4,.5,1); transform-origin:100px 100px; }
+  .stats { flex:1; min-width:200px; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; font-size:13px; color:var(--mut); }
+  .row b { font-size:22px; font-weight:600; color:var(--fg); }
+  .bar { height:8px; border-radius:6px; background:var(--line); margin-top:4px; overflow:hidden; direction:ltr; } .bar i { display:block; height:100%; width:0; border-radius:6px; transition:width .8s,background .8s; }
+  footer { font-size:13px; color:var(--mut); margin:16px 0 22px; text-align:center; } footer a { color:var(--link); text-decoration:none; }
+  .sp { height:12px; }
+  @media (max-width:520px){ .cards{grid-template-columns:repeat(2,1fr);} }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Kulhudhuffushi City Live Camera</h1>
-    </header>
-    <div class="video">
-      <div class="badges">
-        <div class="live"><i class="dot"></i><span class="t">LIVE</span></div>
-        <div class="facing">Camera facing SE</div>
-      </div>
-      <iframe
-        src="https://cam.eehaab.com/stream.html?src=cam&media=video"
-        allow="autoplay; fullscreen"
-        allowfullscreen></iframe>
-    </div>
+<div class="ov" id="ov"><div class="box">
+  <h3>Choose your language</h3><p>Kulhudhuffushi Weather</p>
+  <div class="grid" id="grid"></div>
+</div></div>
 
-    <details class="wx">
-    <summary id="wsum">Wind &amp; weather &mdash; tap to view</summary>
-    <section class="windpanel">
-      <div class="dial">
-        <svg viewBox="-10 -10 220 220" role="img" aria-label="Wind compass">
-          <circle cx="100" cy="100" r="84" fill="#101013" stroke="#2a2a30" stroke-width="2"/>
-          <path id="fov" fill="rgba(138,180,255,.14)" stroke="rgba(138,180,255,.45)" stroke-width="1"/>
-          <g id="ticks"></g>
-          <g font-size="11" font-weight="700" fill="#9a9aa2" text-anchor="middle" dominant-baseline="middle">
-            <text x="100" y="1" fill="#ff6b6b">N</text>
-            <text x="199" y="100">E</text>
-            <text x="100" y="199">S</text>
-            <text x="1" y="100">W</text>
-          </g>
-          <text id="camlbl" font-size="9" font-weight="700" fill="#8ab4ff" text-anchor="middle" dominant-baseline="middle">CAM</text>
-          <g class="needle" id="needle">
-            <line id="nl" x1="100" y1="18" x2="100" y2="60" stroke="#6bd968" stroke-width="3" stroke-linecap="round"/>
-            <polygon id="nh" points="100,72 91,57 109,57" fill="#6bd968"/>
-            <circle id="nc" cx="100" cy="16" r="6" fill="#6bd968"/>
-          </g>
-          <text id="dialnum" x="100" y="112" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">--</text>
-          <text x="100" y="130" font-size="11" fill="#8a8a8f" text-anchor="middle">mph</text>
-        </svg>
-      </div>
-      <div class="stats">
-        <div class="bf" id="bf">Loading wind&hellip;</div>
-        <div class="row"><span class="k">Wind</span><span class="n"><b id="ws">--</b> mph</span></div>
-        <div class="bar"><i id="wsb"></i></div>
-        <div class="row"><span class="k">Gusts</span><span class="n"><b id="wg">--</b> mph</span></div>
-        <div class="bar"><i id="wgb"></i></div>
-        <div class="scale"><span>0</span><span>15</span><span>30</span><span>45</span><span>60+ mph</span></div>
-        <div class="row"><span class="k">Wind from</span><span class="n"><b id="wd" style="font-size:18px">--</b></span></div>
-        <div class="rel">
-          <span class="k">In camera view:</span>
-          <span class="arrow" id="ra">&#8593;</span>
-          <b id="rt">--</b>
-        </div>
-      </div>
-    </section>
-    <div class="wind-note" id="wn">Wind data: Open-Meteo</div>
-    </details>
-    <footer>A project by <a href="https://eehaab.com">eehaab.com</a></footer>
+<div class="wrap">
+  <div class="site"><h1 id="h2">Kulhudhuffushi City Live Camera</h1>
+    <div class="btns"><button id="theme" class="lang" aria-label="theme"></button><button id="lang" class="lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="langname"></span></button></div></div>
+  <div class="video">
+    <div class="badges"><div class="live"><i class="dot"></i><span class="t">LIVE</span></div><div class="facing" id="facing">Camera facing SE</div></div>
+    <iframe src="https://cam.eehaab.com/stream.html?src=cam&media=video" allow="autoplay; fullscreen" allowfullscreen></iframe>
   </div>
-  <script>
-    (function () {
-      var API = "https://api.open-meteo.com/v1/forecast?latitude=6.622&longitude=73.07&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=mph&timezone=Indian%2FMaldives";
-      var FACING = 135;  // camera looks south-east (compass degrees)
-      var FOV = 35;      // half of the drawn view angle
-      var CX = 100, CY = 100;
-      var dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
-      var rel8 = ["away from camera","away, to the right","left to right","toward camera, to the right","toward camera","toward camera, to the left","right to left","away, to the left"];
-      var bft = [[1,"Calm"],[4,"Light air"],[8,"Light breeze"],[13,"Gentle breeze"],[19,"Moderate breeze"],[25,"Fresh breeze"],[32,"Strong breeze"],[39,"Near gale"],[47,"Gale"],[55,"Strong gale"],[64,"Storm"],[73,"Violent storm"],[999,"Hurricane force"]];
-      function $(id) { return document.getElementById(id); }
-      function pt(r, deg) { var a = deg * Math.PI / 180; return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
-      function color(m) { return m < 13 ? "#6bd968" : m < 25 ? "#f2d14b" : m < 39 ? "#ff9f3d" : "#ff4d4d"; }
-      function name(m) { for (var i = 0; i < bft.length; i++) if (m < bft[i][0]) return bft[i][1]; return ""; }
+  <div class="sec"><h3 id="sectitle"></h3><span class="sub" id="src">&hellip;</span></div>
+  <section class="windpanel">
+    <div class="dial"><svg viewBox="-10 -10 220 220" id="dial" role="img"></svg></div>
+    <div class="stats">
+      <div class="row"><span id="l1"></span><span><b id="ws">--</b> mph</span></div><div class="bar"><i id="wsb"></i></div>
+      <div class="row"><span id="l2"></span><span><b id="wg">--</b> mph</span></div><div class="bar"><i id="wgb"></i></div>
+    </div>
+  </section>
+  <div class="sp"></div>
+  <div class="days" id="days"></div>
+  <div class="cards" id="cards"></div>
+  <div class="chart" id="chart">
+    <div class="head" id="chead"></div>
+    <div class="tip" id="tip"></div>
+    <svg id="svg" viewBox="0 0 640 300"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="note" id="note"></div>
+  <footer><span id="by"></span> <a href="https://eehaab.com">eehaab.com</a></footer>
+</div>
 
-      // static dial parts: tick marks and the camera view wedge
-      var t = "";
-      for (var i = 0; i < 16; i++) {
-        var a = i * 22.5, len = i % 4 === 0 ? 9 : 5, p1 = pt(84, a), p2 = pt(84 - len, a);
-        t += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="#3a3a42" stroke-width="' + (i % 4 === 0 ? 2 : 1) + '"/>';
-      }
-      $("ticks").innerHTML = t;
-      var f1 = pt(84, FACING - FOV), f2 = pt(84, FACING + FOV);
-      $("fov").setAttribute("d", "M100,100 L" + f1[0].toFixed(1) + "," + f1[1].toFixed(1) + " A84,84 0 0 1 " + f2[0].toFixed(1) + "," + f2[1].toFixed(1) + " Z");
-      var cl = pt(62, FACING);
-      $("camlbl").setAttribute("x", cl[0].toFixed(1));
-      $("camlbl").setAttribute("y", cl[1].toFixed(1));
+<script>
+(function () {
+  var API = "https://api.open-meteo.com/v1/forecast?latitude=6.622&longitude=73.07"
+    + "&hourly=precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,shortwave_radiation"
+    + "&daily=weather_code,sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min,sunshine_duration"
+    + "&current=temperature_2m&wind_speed_unit=mph&timezone=Indian%2FMaldives&past_days=2&forecast_days=5";
+  var W = 640, H = 300, ML = 40, MR = 40, MT = 18, MB = 52;
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, sel = 0, demo = false, lang = "en", cur = null;
 
-      function update() {
-        fetch(API).then(function (r) { return r.json(); }).then(function (j) {
-          var c = j.current, ws = c.wind_speed_10m, wg = c.wind_gusts_10m, deg = c.wind_direction_10m, col = color(wg);
-          $("ws").textContent = Math.round(ws);
-          $("wg").textContent = Math.round(wg);
-          $("dialnum").textContent = Math.round(ws);
-          $("bf").textContent = name(ws);
-          $("bf").style.color = color(ws);
-          $("bf").style.border = "1px solid " + color(ws) + "55";
-          $("wsb").style.width = Math.min(ws / 60, 1) * 100 + "%";
-          $("wsb").style.background = color(ws);
-          $("wgb").style.width = Math.min(wg / 60, 1) * 100 + "%";
-          $("wgb").style.background = color(wg);
-          // needle sits where the wind comes FROM, and points into the dial
-          $("needle").style.transform = "rotate(" + deg + "deg)";
-          ["nl", "nh", "nc"].forEach(function (id) { $(id).setAttribute(id === "nl" ? "stroke" : "fill", col); });
-          $("wd").textContent = dirs[Math.round(deg / 22.5) % 16] + " (" + Math.round(deg) + "°)";
-          // direction the wind blows, relative to where the camera looks (up = away from camera)
-          var rel = (((deg + 180 - FACING) % 360) + 360) % 360;
-          $("ra").style.transform = "rotate(" + rel + "deg)";
-          $("rt").textContent = rel8[Math.round(rel / 45) % 8];
-          $("wsum").textContent = "Wind " + Math.round(ws) + " mph · gusts " + Math.round(wg) + " · from " + dirs[Math.round(deg / 22.5) % 16];
-          $("wn").textContent = "Wind data: Open-Meteo · updated " + c.time.slice(11, 16);
-        }).catch(function () {
-          $("wn").textContent = "Wind data unavailable";
-          $("bf").textContent = "Wind data unavailable";
-        });
+  // ---------------- languages ----------------
+  var LANGS = [
+    ["en", "English", "en-GB"], ["dv", "ދިވެހި", ""], ["hi", "हिन्दी", "hi-IN-u-nu-latn"], ["bn", "বাংলা", "bn-BD-u-nu-latn"],
+    ["ne", "नेपाली", "ne-NP-u-nu-latn"], ["si", "සිංහල", "si-LK-u-nu-latn"], ["ta", "தமிழ்", "ta-IN-u-nu-latn"], ["ml", "മലയാളം", "ml-IN-u-nu-latn"]
+  ];
+  var L = {
+    en: { title:"Kulhudhuffushi City Live Camera", camSE:"Camera facing SE", by:"A project by", today:"Today", tomorrow:"Tomorrow", yesterday:"Yesterday", rain:"Rain", wind:"Wind", sun:"Sun",
+      rainTotal:"Total rain", maxWind:"Max wind", gust:"Gusts", sunshine:"Sunshine", sunTimes:"Sunrise / Sunset", chance:"chance", hrs:"h", now:"now",
+      sample:"Sample data", model:"Model forecast", sunLeg:"Sunlight", note:"Model estimate, not a measured station." },
+    dv: { title:"ކުޅުދުއްފުށި ސިޓީ ލައިވް ކެމެރާ", camSE:"ކެމެރާ ދިމާވަނީ ދެކުނު-އިރުމަތި", by:"ޕްރޮޖެކްޓް:", today:"މިއަދު", tomorrow:"މާދަމާ", yesterday:"އިއްޔެ", rain:"ވާރޭ", wind:"ވައި", sun:"އިރު",
+      rainTotal:"ޖުމްލަ ވާރޭ", maxWind:"އެންމެ ގަދަ ވައި", gust:"ގަދަ ވައި (ގަސްޓް)", sunshine:"އިރު ފެންނަ ގަޑި", sunTimes:"އިރުއުފެދުން / އިރުއޮއްސުން", chance:"ފުރުސަތު", hrs:"ގަޑި", now:"މިހާރު",
+      sample:"ނަމޫނާ ޑޭޓާ", model:"މޮޑެލް ޑޭޓާ", sunLeg:"އިރުގެ އަލި", note:"މޫސުމުގެ މޮޑެލް ޑޭޓާއެވެ. ސްޓޭޝަނެއްގެ ވަޒަނެއް ނޫން." },
+    hi: { title:"कुलहुधुफ़ुशी सिटी लाइव कैमरा", camSE:"कैमरा दक्षिण-पूर्व की ओर", by:"एक परियोजना:", today:"आज", tomorrow:"आने वाला कल", yesterday:"बीता कल", rain:"बारिश", wind:"हवा", sun:"धूप",
+      rainTotal:"कुल बारिश", maxWind:"अधिकतम हवा", gust:"झोंके", sunshine:"धूप के घंटे", sunTimes:"सूर्योदय / सूर्यास्त", chance:"संभावना", hrs:"घं", now:"अभी",
+      sample:"नमूना डेटा", model:"मॉडल डेटा", sunLeg:"धूप की तीव्रता", note:"यह मॉडल अनुमान है, मापा हुआ डेटा नहीं।" },
+    bn: { title:"কুলহুধুফুশি সিটি লাইভ ক্যামেরা", camSE:"ক্যামেরা দক্ষিণ-পূর্বমুখী", by:"একটি প্রকল্প:", today:"আজ", tomorrow:"আগামীকাল", yesterday:"গতকাল", rain:"বৃষ্টি", wind:"বাতাস", sun:"রোদ",
+      rainTotal:"মোট বৃষ্টি", maxWind:"সর্বোচ্চ বাতাস", gust:"দমকা হাওয়া", sunshine:"রোদের সময়", sunTimes:"সূর্যোদয় / সূর্যাস্ত", chance:"সম্ভাবনা", hrs:"ঘ", now:"এখন",
+      sample:"নমুনা ডেটা", model:"মডেল ডেটা", sunLeg:"রোদের তীব্রতা", note:"এটি মডেল অনুমান, মাপা তথ্য নয়।" },
+    ne: { title:"कुलहुधुफुशी सिटी लाइभ क्यामेरा", camSE:"क्यामेरा दक्षिण-पूर्वतर्फ", by:"एक परियोजना:", today:"आज", tomorrow:"भोलि", yesterday:"हिजो", rain:"वर्षा", wind:"हावा", sun:"घाम",
+      rainTotal:"जम्मा वर्षा", maxWind:"अधिकतम हावा", gust:"झोक्का", sunshine:"घामको समय", sunTimes:"सूर्योदय / सूर्यास्त", chance:"सम्भावना", hrs:"घ", now:"अहिले",
+      sample:"नमुना डाटा", model:"मोडेल डाटा", sunLeg:"घामको तीव्रता", note:"यो मोडेल अनुमान हो, मापन गरिएको होइन।" },
+    si: { title:"කුල්හුධුෆුෂි නගර සජීවී කැමරාව", camSE:"කැමරාව ගිණිකොණ දෙසට", by:"ව්‍යාපෘතියක්:", today:"අද", tomorrow:"හෙට", yesterday:"ඊයේ", rain:"වැස්ස", wind:"සුළඟ", sun:"අව්ව",
+      rainTotal:"මුළු වැසි", maxWind:"උපරිම සුළඟ", gust:"හදිසි සුළං", sunshine:"අව් පැය", sunTimes:"හිරු නැගීම / බැසීම", chance:"හැකියාව", hrs:"පැ", now:"දැන්",
+      sample:"නියැදි දත්ත", model:"මාදිලි දත්ත", sunLeg:"අව්වේ තීව්‍රතාව", note:"මෙය මාදිලි අනුමානයකි, මැනූ දත්ත නොවේ." },
+    ta: { title:"குல்ஹுதுஃபுஷி நகர நேரலை கேமரா", camSE:"கேமரா தென்கிழக்கு நோக்கி", by:"ஒரு திட்டம்:", today:"இன்று", tomorrow:"நாளை", yesterday:"நேற்று", rain:"மழை", wind:"காற்று", sun:"வெயில்",
+      rainTotal:"மொத்த மழை", maxWind:"அதிகபட்ச காற்று", gust:"வேகமான காற்று", sunshine:"வெயில் நேரம்", sunTimes:"சூரிய உதயம் / அஸ்தமனம்", chance:"வாய்ப்பு", hrs:"மணி", now:"இப்போது",
+      sample:"மாதிரி தரவு", model:"மாடல் தரவு", sunLeg:"வெயிலின் தீவிரம்", note:"இது மாடல் மதிப்பீடு, அளவிடப்பட்ட தரவு அல்ல." },
+    ml: { title:"കുൽഹുദുഫുഷി സിറ്റി ലൈവ് ക്യാമറ", camSE:"ക്യാമറ തെക്കുകിഴക്കോട്ട്", by:"ഒരു പ്രോജക്റ്റ്:", today:"ഇന്ന്", tomorrow:"നാളെ", yesterday:"ഇന്നലെ", rain:"മഴ", wind:"കാറ്റ്", sun:"വെയിൽ",
+      rainTotal:"ആകെ മഴ", maxWind:"പരമാവധി കാറ്റ്", gust:"ഗസ്റ്റ്", sunshine:"വെയിൽ സമയം", sunTimes:"സൂര്യോദയം / അസ്തമയം", chance:"സാധ്യത", hrs:"മ", now:"ഇപ്പോൾ",
+      sample:"സാമ്പിൾ ഡാറ്റ", model:"മോഡൽ ഡാറ്റ", sunLeg:"വെയിലിന്റെ തീവ്രത", note:"ഇത് മോഡൽ കണക്കാണ്, അളന്ന വിവരമല്ല." }
+  };
+  var WDH = ["އާދީއްތަ","ހޯމަ","އަންގާރަ","ބުދަ","ބުރާސްފަތި","ހުކުރު","ހޮނިހިރު"];
+  var MOH = ["ޖެނުއަރީ","ފެބްރުއަރީ","މާރިޗު","އޭޕްރިލް","މޭ","ޖޫން","ޖުލައި","އޮގަސްޓް","ސެޕްޓެމްބަރު","އޮކްޓޯބަރު","ނޮވެމްބަރު","ޑިސެމްބަރު"];
+  function tr(k) { return (L[lang] && L[lang][k]) || L.en[k]; }
+  function loc() { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === lang) return LANGS[i][2]; return "en-GB"; }
+  function nameOf(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i][1]; return c; }
+  function save(c) { try { localStorage.setItem("kcw_lang", c); } catch (e) {} }
+  function saved() { try { return localStorage.getItem("kcw_lang"); } catch (e) { return null; } }
+  function wdName(dt) { return lang === "dv" ? WDH[dt.getDay()] : dt.toLocaleDateString(loc(), { weekday: "short" }); }
+  function dateName(dt) { return lang === "dv" ? dt.getDate() + " " + MOH[dt.getMonth()] : dt.toLocaleDateString(loc(), { day: "numeric", month: "short" }); }
+
+  function applyLang() {
+    var rtl = lang === "dv";
+    document.body.dir = rtl ? "rtl" : "ltr"; document.body.classList.toggle("dv", rtl);
+    document.documentElement.lang = lang === "dv" ? "dv" : lang;
+    $("h2").textContent = tr("title"); document.title = tr("title");
+    $("langname").textContent = nameOf(lang); $("sectitle").textContent = tr("rain") + "  ·  " + tr("wind") + "  ·  " + tr("sun");
+    $("facing").textContent = tr("camSE"); $("by").textContent = tr("by"); $("l1").textContent = tr("wind"); $("l2").textContent = tr("gust");
+    if (D) { setTexts(); buildDays(); render(); updateWind(); }
+  }
+  function setLang(c) { lang = c; save(c); $("ov").classList.remove("on"); applyLang(); }
+  (function buildPicker() {
+    var h = ""; LANGS.forEach(function (l) { h += '<button data-c="' + l[0] + '">' + l[1] + '</button>'; });
+    $("grid").innerHTML = h;
+    $("grid").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setLang(b.dataset.c); });
+    $("lang").addEventListener("click", function () { $("ov").classList.add("on"); });
+  })();
+
+  // ---------------- data ----------------
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function icon(c) {
+    var cl = '<path d="M6.5 17.5h10.2a3.8 3.8 0 0 0 .5-7.6 5.2 5.2 0 0 0-10-.9 4.3 4.3 0 0 0-.7 8.5z" stroke="var(--mut)"/>';
+    var sun = function (x, y, r, rays) { var o = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" stroke="var(--sun)"/>'; if (rays) o += '<path stroke="var(--sun)" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'; return o; };
+    var rain = '<path stroke="var(--rain)" d="M9 19.5l-1 2.5M13 19.5l-1 2.5M17 19.5l-1 2.5"/>';
+    var body = c >= 95 ? cl + '<path stroke="var(--sun)" d="M12.5 18l-2.5 3h3l-1.5 3"/>' : (c >= 80 || (c >= 61 && c <= 67) || c >= 51) ? cl + rain : c >= 45 ? cl : c >= 3 ? cl : c >= 1 ? sun(8, 8, 2.6, false) + cl : sun(12, 12, 4, true);
+    return '<svg viewBox="0 0 24 24">' + body + '</svg>';
+  }
+
+  function makeDemo() {
+    var base = new Date(), o = { hourly:{time:[],precipitation:[],precipitation_probability:[],wind_speed_10m:[],wind_gusts_10m:[],wind_direction_10m:[],shortwave_radiation:[]}, daily:{time:[],weather_code:[],sunrise:[],sunset:[],uv_index_max:[],precipitation_sum:[],wind_speed_10m_max:[],wind_gusts_10m_max:[],temperature_2m_max:[],temperature_2m_min:[],sunshine_duration:[]}, current:{} };
+    for (var d = -2; d < 5; d++) {
+      var dt = new Date(base.getTime() + d * 864e5), ds = dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate());
+      var wet = (d === 0 || d === 2) ? 1 : (d === 3 ? 0.4 : 0.1), rs = 0, wm = 0, gm = 0, sun = 0;
+      for (var h = 0; h < 24; h++) {
+        o.hourly.time.push(ds + "T" + pad(h) + ":00");
+        var burst = Math.max(0, Math.sin((h - 13) / 3.2)) * wet * (h > 10 && h < 20 ? 1 : 0.1);
+        var p = Math.max(0, burst * (3 + 4 * Math.abs(Math.sin(d + h)))); p = p < .3 ? 0 : +p.toFixed(1);
+        var ws = 9 + 6 * Math.sin((h - 9) / 24 * 6.28) + 3 * wet + 1.5 * Math.sin(h * 1.7 + d), wg = ws * 1.45 + 2 * Math.abs(Math.sin(h + d));
+        var sr = Math.max(0, Math.sin((h - 6) / 12 * Math.PI)) * 900 * (1 - 0.55 * wet * (h > 10 ? 1 : .2));
+        o.hourly.precipitation.push(p); o.hourly.precipitation_probability.push(Math.round(Math.min(100, 12 + wet * 55 * (h > 9 && h < 21 ? 1 : .3) + p * 8)));
+        o.hourly.wind_speed_10m.push(+ws.toFixed(1)); o.hourly.wind_gusts_10m.push(+wg.toFixed(1)); o.hourly.wind_direction_10m.push(Math.round(70 + 45 * Math.sin(h / 6 + d)));
+        o.hourly.shortwave_radiation.push(Math.round(sr)); rs += p; wm = Math.max(wm, ws); gm = Math.max(gm, wg); if (sr > 120) sun++;
       }
-      update();
-      setInterval(update, 10 * 60 * 1000);
-    })();
-  </script>
+      o.daily.time.push(ds); o.daily.weather_code.push(rs > 6 ? 80 : rs > 1 ? 61 : (wet > .3 ? 3 : 1));
+      o.daily.sunrise.push(ds + "T06:07"); o.daily.sunset.push(ds + "T18:05"); o.daily.uv_index_max.push(+(10 - 4 * wet).toFixed(1));
+      o.daily.precipitation_sum.push(+rs.toFixed(1)); o.daily.wind_speed_10m_max.push(+wm.toFixed(1)); o.daily.wind_gusts_10m_max.push(+gm.toFixed(1));
+      o.daily.temperature_2m_max.push(+(31 - 2 * wet).toFixed(1)); o.daily.temperature_2m_min.push(26.5); o.daily.sunshine_duration.push(sun * 3600);
+    }
+    var n = new Date(); o.current.time = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()) + "T" + pad(n.getHours()) + ":00";
+    return o;
+  }
+  function load() {
+    var done = false, to = setTimeout(function () { if (!done) { done = true; start(makeDemo(), true); } }, 6000);
+    fetch(API).then(function (r) { return r.json(); }).then(function (j) { if (done) return; done = true; clearTimeout(to); if (!j.hourly) throw 0; start(j, false); })
+      .catch(function () { if (done) return; done = true; clearTimeout(to); start(makeDemo(), true); });
+  }
+  function start(data, isDemo) {
+    D = data; demo = isDemo;
+    var nd = (D.current && D.current.time ? D.current.time : D.daily.time[2] + "T12:00").slice(0, 10);
+    sel = Math.max(0, D.daily.time.indexOf(nd)); setTexts(); buildDays(); render(); updateWind();
+  }
+  function setTexts() {
+    $("src").textContent = (demo ? "DEMO · " + tr("sample") : tr("model") + " · Open-Meteo") + "";
+    $("note").textContent = tr("note");
+  }
+  function nowIdx() { var i = D.daily.time.indexOf((D.current && D.current.time ? D.current.time : "").slice(0, 10)); return i < 0 ? 2 : i; }
+  function dayLabel(i) {
+    var n = nowIdx(); if (i === n) return tr("today"); if (i === n + 1) return tr("tomorrow"); if (i === n - 1) return tr("yesterday");
+    return wdName(new Date(D.daily.time[i] + "T00:00:00"));
+  }
+  function buildDays() {
+    var h = "", n = nowIdx();
+    for (var i = 0; i < D.daily.time.length; i++) {
+      var dt = new Date(D.daily.time[i] + "T00:00:00"), mm = D.daily.precipitation_sum[i];
+      h += '<button class="day' + (i < n ? " past" : "") + '" data-i="' + i + '"><div class="n">' + dayLabel(i) + '</div><div class="d">' + dateName(dt) + '</div><div class="i">' + icon(D.daily.weather_code[i]) +
+        '</div><div class="t">' + Math.round(D.daily.temperature_2m_max[i]) + '°<span style="color:var(--mut)"> ' + Math.round(D.daily.temperature_2m_min[i]) + '°</span></div><div class="r">' + (mm >= 0.1 ? mm.toFixed(1) + " mm" : "") + '</div></button>';
+    }
+    $("days").innerHTML = h;
+  }
+  $("days").addEventListener("click", function (e) { var b = e.target.closest(".day"); if (!b) return; sel = +b.dataset.i; render(); });
+
+  function sl(k) { return D.hourly[k].slice(sel * 24, sel * 24 + 24); }
+  function hm(s) { return s ? s.slice(11, 16) : "--"; }
+  function card(cls, k, v, u, x) { return '<div class="c ' + cls + '"><div class="k">' + k + '</div><div class="v"><bdi dir="ltr">' + v + ' <span class="u">' + u + '</span></bdi></div>' + (x ? '<div class="x">' + x + '</div>' : "") + '</div>'; }
+
+  function render() {
+    [].forEach.call(document.querySelectorAll(".day"), function (b) { b.classList.toggle("sel", +b.dataset.i === sel); });
+    var sb = document.querySelector(".day.sel"); if (sb && sb.scrollIntoView) sb.scrollIntoView({ block: "nearest", inline: "center" });
+    var d = D.daily, s = sel;
+    $("cards").innerHTML =
+      card("r", tr("rainTotal"), d.precipitation_sum[s].toFixed(1), "mm", "") +
+      card("w", tr("maxWind"), Math.round(d.wind_speed_10m_max[s]), "mph", tr("gust") + " " + Math.round(d.wind_gusts_10m_max[s])) +
+      card("s", tr("sunshine"), ((d.sunshine_duration[s] || 0) / 3600).toFixed(1), tr("hrs"), "UV " + Math.round(d.uv_index_max[s])) +
+      card("s", tr("sunTimes"), "<bdi dir='ltr'>" + hm(d.sunrise[s]) + " / " + hm(d.sunset[s]) + "</bdi>", "", "");
+    $("chead").textContent = dayLabel(s) + " · " + dateName(new Date(d.time[s] + "T00:00:00"));
+    drawChart();
+  }
+
+  // ---------------- one combined chart ----------------
+  function X(h) { return ML + (h + 0.5) / 24 * (W - ML - MR); }
+  function drawChart() {
+    var iw = W - ML - MR, ih = H - MT - MB, s = "", info = [];
+    var pr = sl("precipitation"), pb = sl("precipitation_probability"), ws = sl("wind_speed_10m"), wg = sl("wind_gusts_10m"), wd = sl("wind_direction_10m"), sr = sl("shortwave_radiation");
+    var rMax = Math.max(2, Math.ceil(Math.max.apply(null, pr) * 1.25)), wMax = Math.max(20, Math.ceil(Math.max.apply(null, wg) * 1.15 / 10) * 10);
+    function YR(v) { return MT + ih - v / rMax * ih; } function YW(v) { return MT + ih - v / wMax * ih; } function YS(v) { return MT + ih - Math.min(v, 1000) / 1000 * ih; }
+    var rise = D.daily.sunrise[sel], set = D.daily.sunset[sel];
+    var rh = +rise.slice(11, 13) + +rise.slice(14, 16) / 60, sh = +set.slice(11, 13) + +set.slice(14, 16) / 60;
+    function XH(h) { return ML + h / 24 * iw; }
+    var defs = '<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sun)" stop-opacity=".40"/><stop offset="1" style="stop-color:var(--sun)" stop-opacity=".03"/></linearGradient>' +
+               '<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rain)" stop-opacity=".8"/><stop offset="1" style="stop-color:var(--rain)"/></linearGradient>';
+    // night shading
+    s += '<rect x="' + ML + '" y="' + MT + '" width="' + (XH(rh) - ML) + '" height="' + ih + '" style="fill:var(--night)"/><rect x="' + XH(sh) + '" y="' + MT + '" width="' + (W - MR - XH(sh)) + '" height="' + ih + '" style="fill:var(--night)"/>';
+    // grid + both axes
+    for (var g = 0; g <= 4; g++) {
+      var gy = MT + ih - g / 4 * ih, rv = rMax / 4 * g, wv = wMax / 4 * g;
+      s += '<line x1="' + ML + '" x2="' + (W - MR) + '" y1="' + gy + '" y2="' + gy + '" style="stroke:var(--line)"/>' +
+           '<text class="axis" x="' + (ML - 6) + '" y="' + (gy + 3) + '" text-anchor="end"  style="fill:var(--rain)">' + (rv < 10 && rv % 1 ? rv.toFixed(1) : Math.round(rv)) + '</text>' +
+           '<text class="axis" x="' + (W - MR + 6) + '" y="' + (gy + 3) + '" text-anchor="start" style="fill:var(--wind)">' + Math.round(wv) + '</text>';
+    }
+    s += '<text class="axis" x="' + (ML - 6) + '" y="' + (MT - 6) + '" text-anchor="end" style="fill:var(--rain)">mm</text><text class="axis" x="' + (W - MR + 6) + '" y="' + (MT - 6) + '" style="fill:var(--wind)">mph</text>';
+    // sun glow
+    var sp = ""; sr.forEach(function (v, i) { sp += (i ? "L" : "M") + X(i) + "," + YS(v); });
+    s += '<path d="' + sp + 'L' + X(23) + ',' + (MT + ih) + 'L' + X(0) + ',' + (MT + ih) + 'Z" fill="url(#gs)"/><path d="' + sp + '" fill="none" style="stroke:var(--sun)" stroke-width="1.3" stroke-opacity=".9"/>';
+    // rain bars
+    var bw = iw / 24 * 0.6;
+    pr.forEach(function (v, i) { if (v <= 0) return; var bh = Math.max(v / rMax * ih, 2); s += '<rect x="' + (X(i) - bw / 2) + '" y="' + (MT + ih - bh) + '" width="' + bw + '" height="' + bh + '" rx="3" fill="url(#gr)"/>'; });
+    // wind + gusts
+    var wl = "", gl = ""; ws.forEach(function (v, i) { wl += (i ? "L" : "M") + X(i) + "," + YW(v); }); wg.forEach(function (v, i) { gl += (i ? "L" : "M") + X(i) + "," + YW(v); });
+    s += '<path d="' + gl + '" fill="none" style="stroke:var(--gust)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/><path d="' + wl + '" fill="none" style="stroke:var(--wind)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    // x labels + direction arrows
+    for (var h = 0; h < 24; h += 3) s += '<text class="axis" x="' + X(h) + '" y="' + (MT + ih + 14) + '" text-anchor="middle">' + pad(h) + ':00</text>';
+    for (var i = 0; i < 24; i += 2) s += '<g transform="translate(' + X(i) + ',' + (H - 14) + ') rotate(' + ((wd[i] + 180) % 360) + ')"><path d="M0,-7 L4.5,5 L0,2.5 L-4.5,5Z" style="fill:var(--link)"/></g>';
+    // sunrise/sunset ticks
+    s += '<text class="axis" x="' + XH(rh) + '" y="' + (MT + 11) + '" text-anchor="middle" style="fill:var(--sun)">↑</text><text class="axis" x="' + XH(sh) + '" y="' + (MT + 11) + '" text-anchor="middle" style="fill:var(--gust)">↓</text>';
+    // now
+    var n = D.current && D.current.time && D.current.time.slice(0, 10) === D.daily.time[sel] ? +D.current.time.slice(11, 13) + (+D.current.time.slice(14, 16) || 0) / 60 : -1;
+    if (n >= 0) { var nx = ML + n / 24 * iw; s += '<line x1="' + nx + '" x2="' + nx + '" y1="' + MT + '" y2="' + (MT + ih) + '" style="stroke:var(--fg)" stroke-opacity=".6" stroke-dasharray="2 3"/><text class="axis" x="' + nx + '" y="' + (MT - 6) + '" text-anchor="middle" style="fill:var(--fg)">' + tr("now") + '</text>'; }
+    s += '<line id="hl" x1="0" x2="0" y1="' + MT + '" y2="' + (MT + ih) + '" style="stroke:var(--fg)" stroke-opacity=".5" visibility="hidden"/>';
+    $("svg").innerHTML = '<defs>' + defs + '</defs>' + s;
+
+    $("legend").innerHTML = '<span><i style="background:var(--rain)"></i>' + tr("rain") + ' (mm)</span><span><i style="background:var(--wind)"></i>' + tr("wind") + ' (mph)</span><span><i style="background:var(--gust)"></i>' + tr("gust") + '</span><span><i style="background:var(--sun)"></i>' + tr("sunLeg") + '</span><span><i style="background:var(--link)"></i>→ ' + tr("wind") + '</span>';
+    for (i = 0; i < 24; i++) info.push('<b>' + pad(i) + ':00</b><br><span style="color:var(--rain)">●</span> <bdi dir="ltr">' + pr[i].toFixed(1) + ' mm</bdi>' + (pb[i] != null ? ' · <bdi dir="ltr">' + pb[i] + '%</bdi> ' + tr("chance") : '') +
+      '<br><span style="color:var(--wind)">●</span> <bdi dir="ltr">' + Math.round(ws[i]) + ' mph</bdi> <span style="display:inline-block;transform:rotate(' + (wd[i] + 180 - 90) % 360 + 'deg)">→</span> · ' + tr("gust") + ' <bdi dir="ltr">' + Math.round(wg[i]) + '</bdi><br><span style="color:var(--sun)">●</span> <bdi dir="ltr">' + Math.round(sr[i]) + ' W/m²</bdi>');
+    cur = { info: info };
+  }
+
+  var svg = $("svg"), tip = $("tip");
+  function move(e) {
+    if (!cur) return; var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+    var i = Math.max(0, Math.min(23, Math.round((x - ML) / (W - ML - MR) * 24 - 0.5)));
+    var hl = $("hl"); hl.setAttribute("x1", X(i)); hl.setAttribute("x2", X(i)); hl.setAttribute("visibility", "visible");
+    tip.innerHTML = cur.info[i]; tip.style.opacity = 1;
+    var pct = X(i) / W * 100; tip.style.left = Math.max(18, Math.min(82, pct)) + "%";
+  }
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", function () { tip.style.opacity = 0; var hl = $("hl"); if (hl) hl.setAttribute("visibility", "hidden"); });
+
+  // ---------------- theme ----------------
+  function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); $("theme").innerHTML = t === "dark" ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'; }
+  (function () {
+    var t = null; try { t = localStorage.getItem("kcw_theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+    applyTheme(t);
+    $("theme").addEventListener("click", function () {
+      var n = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; applyTheme(n);
+      try { localStorage.setItem("kcw_theme", n); } catch (e) {}
+    });
+  })();
+
+  // ---------------- wind dial ----------------
+  var FACING = 135, FOV = 35;
+  function pt(r, deg) { var a = deg * Math.PI / 180; return [100 + r * Math.sin(a), 100 - r * Math.cos(a)]; }
+  function wcol(m) { return m < 13 ? "#3fbf3a" : m < 25 ? "#e0b400" : m < 39 ? "#f08a1a" : "#e63c3c"; }
+  function buildDial() {
+    var t = "", i, p1, p2;
+    for (i = 0; i < 16; i++) { p1 = pt(84, i * 22.5); p2 = pt(84 - (i % 4 === 0 ? 9 : 5), i * 22.5); t += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" style="stroke:var(--tick)" stroke-width="' + (i % 4 === 0 ? 2 : 1) + '"/>'; }
+    var f1 = pt(84, FACING - FOV), f2 = pt(84, FACING + FOV), cl = pt(62, FACING);
+    $("dial").innerHTML = '<circle cx="100" cy="100" r="84" style="fill:var(--dial);stroke:var(--line)" stroke-width="2"/>' +
+      '<path d="M100,100 L' + f1[0].toFixed(1) + ',' + f1[1].toFixed(1) + ' A84,84 0 0 1 ' + f2[0].toFixed(1) + ',' + f2[1].toFixed(1) + ' Z" fill="rgba(60,130,255,.16)" stroke="rgba(60,130,255,.5)"/>' + t +
+      '<g font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle" style="fill:var(--mut)"><text x="100" y="1" fill="#e63c3c" style="fill:#e63c3c">N</text><text x="199" y="100">E</text><text x="100" y="199">S</text><text x="1" y="100">W</text></g>' +
+      '<text x="' + cl[0].toFixed(1) + '" y="' + cl[1].toFixed(1) + '" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="middle" style="fill:var(--link)">CAM</text>' +
+      '<g class="needle" id="needle"><line id="nl" x1="100" y1="18" x2="100" y2="60" stroke="#3fbf3a" stroke-width="3" stroke-linecap="round"/><polygon id="nh" points="100,72 91,57 109,57" fill="#3fbf3a"/><circle id="nc" cx="100" cy="16" r="6" fill="#3fbf3a"/></g>' +
+      '<text id="dialnum" x="100" y="112" font-size="34" font-weight="700" text-anchor="middle" style="fill:var(--fg)">--</text><text x="100" y="130" font-size="11" text-anchor="middle" style="fill:var(--mut)">mph</text>';
+  }
+  function updateWind() {
+    var ci = nowIdx() * 24 + (D.current && D.current.time ? +D.current.time.slice(11, 13) : 12);
+    var ws = D.hourly.wind_speed_10m[ci], wg = D.hourly.wind_gusts_10m[ci], deg = D.hourly.wind_direction_10m[ci], mm = D.daily.precipitation_sum[nowIdx()];
+    if (ws == null) return; var col = wcol(wg);
+    $("ws").textContent = Math.round(ws); $("wg").textContent = Math.round(wg); $("dialnum").textContent = Math.round(ws);
+    $("wsb").style.width = Math.min(ws / 60, 1) * 100 + "%"; $("wsb").style.background = wcol(ws);
+    $("wgb").style.width = Math.min(wg / 60, 1) * 100 + "%"; $("wgb").style.background = wcol(wg);
+    $("needle").style.transform = "rotate(" + deg + "deg)";
+    ["nl", "nh", "nc"].forEach(function (id) { $(id).setAttribute(id === "nl" ? "stroke" : "fill", col); });
+  }
+
+  // ---------------- boot ----------------
+  var sv = saved(), ok = sv && L[sv];
+  if (ok) lang = sv; else $("ov").classList.add("on");
+  buildDial(); applyLang(); load();
+  setInterval(function () { load(); }, 10 * 60 * 1000);
+})();
+</script>
 </body>
 </html>
