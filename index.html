@@ -114,6 +114,13 @@
   .bd.past { opacity:.62; } .bd.today .wd { color:var(--accent); font-weight:700; }
   .bd.sel .dd { color:var(--accent); }
   .cap7 { font-size:13px; color:var(--mut); margin-top:10px; }
+  .nc-lab { font-size:13px; color:var(--mut); margin-top:12px; }
+  .help { font-size:12px; color:var(--mut); margin:6px 0 0; padding-top:8px; border-top:1px solid var(--line); line-height:1.5; }
+  .pf { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; direction:ltr; margin-top:10px; font-size:11px; color:var(--mut); text-align:center; }
+  .pf span { border-top:2px solid var(--line); padding-top:3px; line-height:1.3; }
+  .pf span.t { border-top-color:var(--accent); color:var(--accent); font-weight:700; }
+  .pf span.f { border-top-color:var(--link); color:var(--link); }
+  .chd { font-size:13px; color:var(--mut); margin:14px 2px -4px; font-weight:600; }
   @media (max-width:520px){ .cards{grid-template-columns:repeat(2,1fr);} }
 </style>
 </head>
@@ -132,14 +139,19 @@
   </div>
   <article class="nowcard">
     <div class="nc-top"><h3 id="place"></h3><span class="lvtag" id="src"></span></div>
+    <div class="nc-lab" id="lwind"></div>
     <div class="nc-big"><svg viewBox="0 0 24 24" id="warrow"><path d="M12 2 L21 13 H14.5 V22 H9.5 V13 H3 Z"/></svg><b id="ws">--</b><small>mph</small></div>
     <div class="nc-row"><span id="l2"></span><b><bdi dir="ltr"><span id="wg">--</span> mph</bdi></b></div>
     <div class="nc-row"><span id="l3"></span><b><bdi dir="ltr"><span id="wv">--</span> ft</bdi></b></div>
     <div class="nc-row"><span id="l4"></span><b><bdi dir="ltr"><span id="rn">--</span> mm</bdi></b></div>
+    <p class="help" id="ghelp"></p>
     <div class="seg" id="seg"><button data-m="gust" aria-pressed="true"></button><button data-m="waves" aria-pressed="false"></button><button data-m="rain" aria-pressed="false"></button></div>
+    <div class="pf" id="pf"></div>
     <div class="bars7" id="bars"></div>
     <div class="cap7" id="cap7"></div>
+    <div class="cap7" id="tapd" style="margin-top:4px;opacity:.8"></div>
   </article>
+  <div class="chd" id="chd"></div>
   <div class="cards" id="cards"></div>
   <div class="chart" id="chart">
     <div class="head" id="chead"></div>
@@ -167,28 +179,28 @@
     ["ne", "नेपाली", "ne-NP-u-nu-latn"], ["si", "සිංහල", "si-LK-u-nu-latn"], ["ta", "தமிழ்", "ta-IN-u-nu-latn"], ["ml", "മലയാളം", "ml-IN-u-nu-latn"]
   ];
   var L = {
-    en: { title:"Kulhudhuffushi City Live Camera", camSE:"Camera facing SE", by:"A project by", place:"Kulhudhuffushi", live:"Live", waves:"Waves", rainToday:"Rain today", outlook:"Strongest gust, next 5 days (mph)", waveOutlook:"Highest waves, next 5 days (ft)", cyc:"Cyclone Kaani: latest update", openFull:"Open full page", today:"Today", tomorrow:"Tomorrow", yesterday:"Yesterday", rain:"Rain", wind:"Wind", sun:"Sun",
+    en: { title:"Kulhudhuffushi City Live Camera", camSE:"Camera facing SE", by:"A project by", place:"Kulhudhuffushi", windNow:"Wind now (steady average)", gustNow:"Gusts now (sudden strong bursts)", wavesNow:"Waves now", gustHelp:"Gusts are short, sudden bursts of stronger wind.", capGust:"Strongest gust each day (mph)", capWaves:"Highest waves each day (ft)", capRain:"Total rain each day (mm)", tapDay:"Tap a day for its details", past:"Past", forecast:"Forecast", live:"Live", waves:"Waves", rainToday:"Rain today", outlook:"Strongest gust, next 5 days (mph)", waveOutlook:"Highest waves, next 5 days (ft)", cyc:"Cyclone Kaani: latest update", openFull:"Open full page", today:"Today", tomorrow:"Tomorrow", yesterday:"Yesterday", rain:"Rain", wind:"Wind", sun:"Sun",
       rainTotal:"Total rain", maxWind:"Max wind", gust:"Gusts", sunshine:"Sunshine", sunTimes:"Sunrise / Sunset", chance:"chance", hrs:"h", now:"now",
       sample:"Sample data", model:"Model forecast", sunLeg:"Sunlight", note:"Model estimate, not a measured station." },
-    dv: { title:"ކުޅުދުއްފުށި ސިޓީ ލައިވް ކެމެރާ", camSE:"ކެމެރާ ދިމާވަނީ ދެކުނު-އިރުމަތި", by:"ޕްރޮޖެކްޓް:", place:"ކުޅުދުއްފުށި", live:"ލައިވް", waves:"ރާޅު", rainToday:"މިއަދުގެ ވާރޭ", outlook:"ކުރިއަށް 5 ދުވަހުގެ އެންމެ ގަދަ ވައި (mph)", waveOutlook:"ކުރިއަށް 5 ދުވަހުގެ އެންމެ ބޮޑު ރާޅު (ft)", cyc:"ސައިކްލޯން ކާނީ: އެންމެ ފަހުގެ މަޢުލޫމާތު", openFull:"ފުރިހަމަ ސަފުހާ ބަލާ", today:"މިއަދު", tomorrow:"މާދަމާ", yesterday:"އިއްޔެ", rain:"ވާރޭ", wind:"ވައި", sun:"އިރު",
+    dv: { title:"ކުޅުދުއްފުށި ސިޓީ ލައިވް ކެމެރާ", camSE:"ކެމެރާ ދިމާވަނީ ދެކުނު-އިރުމަތި", by:"ޕްރޮޖެކްޓް:", place:"ކުޅުދުއްފުށި", windNow:"މިހާރުގެ ވައި (އެވްރެޖް)", gustNow:"މިހާރުގެ ގަދަ ވައި (ކުޑަ ވަގުތަކަށް)", wavesNow:"މިހާރުގެ ރާޅު", gustHelp:"ގަސްޓް ކަމަކީ ކުޑަ ވަގުތަކަށް ގަދަވެ އަންނަ ވައިގެ ބާރެވެ.", capGust:"ކޮންމެ ދުވަހެއްގެ އެންމެ ގަދަ ގަސްޓް (mph)", capWaves:"ކޮންމެ ދުވަހެއްގެ އެންމެ ބޮޑު ރާޅު (ft)", capRain:"ކޮންމެ ދުވަހެއްގެ ޖުމްލަ ވާރޭ (mm)", tapDay:"ދުވަހަކަށް ފިތާލާ ތަފްސީލު ބައްލަވާ", past:"ފާއިތުވި", forecast:"ލަފާ", live:"ލައިވް", waves:"ރާޅު", rainToday:"މިއަދުގެ ވާރޭ", outlook:"ކުރިއަށް 5 ދުވަހުގެ އެންމެ ގަދަ ވައި (mph)", waveOutlook:"ކުރިއަށް 5 ދުވަހުގެ އެންމެ ބޮޑު ރާޅު (ft)", cyc:"ސައިކްލޯން ކާނީ: އެންމެ ފަހުގެ މަޢުލޫމާތު", openFull:"ފުރިހަމަ ސަފުހާ ބަލާ", today:"މިއަދު", tomorrow:"މާދަމާ", yesterday:"އިއްޔެ", rain:"ވާރޭ", wind:"ވައި", sun:"އިރު",
       rainTotal:"ޖުމްލަ ވާރޭ", maxWind:"އެންމެ ގަދަ ވައި", gust:"ގަދަ ވައި (ގަސްޓް)", sunshine:"އިރު ފެންނަ ގަޑި", sunTimes:"އިރުއުފެދުން / އިރުއޮއްސުން", chance:"ފުރުސަތު", hrs:"ގަޑި", now:"މިހާރު",
       sample:"ނަމޫނާ ޑޭޓާ", model:"މޮޑެލް ޑޭޓާ", sunLeg:"އިރުގެ އަލި", note:"މޫސުމުގެ މޮޑެލް ޑޭޓާއެވެ. ސްޓޭޝަނެއްގެ ވަޒަނެއް ނޫން." },
-    hi: { title:"कुलहुधुफ़ुशी सिटी लाइव कैमरा", camSE:"कैमरा दक्षिण-पूर्व की ओर", by:"एक परियोजना:", place:"कुलहुधुफ़ुशी", live:"लाइव", waves:"लहरें", rainToday:"आज की बारिश", outlook:"अगले 5 दिनों का सबसे तेज़ झोंका (mph)", waveOutlook:"अगले 5 दिनों की सबसे ऊँची लहरें (ft)", cyc:"चक्रवात कानी: ताज़ा जानकारी", openFull:"पूरा पेज खोलें", today:"आज", tomorrow:"आने वाला कल", yesterday:"बीता कल", rain:"बारिश", wind:"हवा", sun:"धूप",
+    hi: { title:"कुलहुधुफ़ुशी सिटी लाइव कैमरा", camSE:"कैमरा दक्षिण-पूर्व की ओर", by:"एक परियोजना:", place:"कुलहुधुफ़ुशी", windNow:"अभी की हवा (औसत)", gustNow:"अभी के झोंके (अचानक तेज़ हवा)", wavesNow:"अभी की लहरें", gustHelp:"झोंका यानी हवा का छोटा, अचानक तेज़ झटका।", capGust:"हर दिन का सबसे तेज़ झोंका (mph)", capWaves:"हर दिन की सबसे ऊँची लहरें (ft)", capRain:"हर दिन की कुल बारिश (mm)", tapDay:"विवरण के लिए किसी दिन पर टैप करें", past:"बीते दिन", forecast:"पूर्वानुमान", live:"लाइव", waves:"लहरें", rainToday:"आज की बारिश", outlook:"अगले 5 दिनों का सबसे तेज़ झोंका (mph)", waveOutlook:"अगले 5 दिनों की सबसे ऊँची लहरें (ft)", cyc:"चक्रवात कानी: ताज़ा जानकारी", openFull:"पूरा पेज खोलें", today:"आज", tomorrow:"आने वाला कल", yesterday:"बीता कल", rain:"बारिश", wind:"हवा", sun:"धूप",
       rainTotal:"कुल बारिश", maxWind:"अधिकतम हवा", gust:"झोंके", sunshine:"धूप के घंटे", sunTimes:"सूर्योदय / सूर्यास्त", chance:"संभावना", hrs:"घं", now:"अभी",
       sample:"नमूना डेटा", model:"मॉडल डेटा", sunLeg:"धूप की तीव्रता", note:"यह मॉडल अनुमान है, मापा हुआ डेटा नहीं।" },
-    bn: { title:"কুলহুধুফুশি সিটি লাইভ ক্যামেরা", camSE:"ক্যামেরা দক্ষিণ-পূর্বমুখী", by:"একটি প্রকল্প:", place:"কুলহুধুফুশি", live:"লাইভ", waves:"ঢেউ", rainToday:"আজকের বৃষ্টি", outlook:"পরের 5 দিনের সর্বোচ্চ দমকা হাওয়া (mph)", waveOutlook:"পরের 5 দিনের সর্বোচ্চ ঢেউ (ft)", cyc:"ঘূর্ণিঝড় কানি: সর্বশেষ তথ্য", openFull:"পুরো পৃষ্ঠা খুলুন", today:"আজ", tomorrow:"আগামীকাল", yesterday:"গতকাল", rain:"বৃষ্টি", wind:"বাতাস", sun:"রোদ",
+    bn: { title:"কুলহুধুফুশি সিটি লাইভ ক্যামেরা", camSE:"ক্যামেরা দক্ষিণ-পূর্বমুখী", by:"একটি প্রকল্প:", place:"কুলহুধুফুশি", windNow:"এখনকার বাতাস (গড়)", gustNow:"এখনকার দমকা হাওয়া (হঠাৎ জোরালো)", wavesNow:"এখনকার ঢেউ", gustHelp:"দমকা হাওয়া মানে অল্প সময়ের হঠাৎ জোরালো বাতাস।", capGust:"প্রতিদিনের সর্বোচ্চ দমকা হাওয়া (mph)", capWaves:"প্রতিদিনের সর্বোচ্চ ঢেউ (ft)", capRain:"প্রতিদিনের মোট বৃষ্টি (mm)", tapDay:"বিস্তারিত দেখতে একটি দিনে ট্যাপ করুন", past:"গত দিন", forecast:"পূর্বাভাস", live:"লাইভ", waves:"ঢেউ", rainToday:"আজকের বৃষ্টি", outlook:"পরের 5 দিনের সর্বোচ্চ দমকা হাওয়া (mph)", waveOutlook:"পরের 5 দিনের সর্বোচ্চ ঢেউ (ft)", cyc:"ঘূর্ণিঝড় কানি: সর্বশেষ তথ্য", openFull:"পুরো পৃষ্ঠা খুলুন", today:"আজ", tomorrow:"আগামীকাল", yesterday:"গতকাল", rain:"বৃষ্টি", wind:"বাতাস", sun:"রোদ",
       rainTotal:"মোট বৃষ্টি", maxWind:"সর্বোচ্চ বাতাস", gust:"দমকা হাওয়া", sunshine:"রোদের সময়", sunTimes:"সূর্যোদয় / সূর্যাস্ত", chance:"সম্ভাবনা", hrs:"ঘ", now:"এখন",
       sample:"নমুনা ডেটা", model:"মডেল ডেটা", sunLeg:"রোদের তীব্রতা", note:"এটি মডেল অনুমান, মাপা তথ্য নয়।" },
-    ne: { title:"कुलहुधुफुशी सिटी लाइभ क्यामेरा", camSE:"क्यामेरा दक्षिण-पूर्वतर्फ", by:"एक परियोजना:", place:"कुलहुधुफुशी", live:"लाइभ", waves:"छाल", rainToday:"आजको वर्षा", outlook:"अर्को 5 दिनको सबैभन्दा तेज झोक्का (mph)", waveOutlook:"अर्को 5 दिनको सबैभन्दा अग्लो छाल (ft)", cyc:"चक्रवात कानी: ताजा जानकारी", openFull:"पूरा पृष्ठ खोल्नुहोस्", today:"आज", tomorrow:"भोलि", yesterday:"हिजो", rain:"वर्षा", wind:"हावा", sun:"घाम",
+    ne: { title:"कुलहुधुफुशी सिटी लाइभ क्यामेरा", camSE:"क्यामेरा दक्षिण-पूर्वतर्फ", by:"एक परियोजना:", place:"कुलहुधुफुशी", windNow:"अहिलेको हावा (औसत)", gustNow:"अहिलेका झोक्का (अचानक तेज हावा)", wavesNow:"अहिलेका छाल", gustHelp:"झोक्का भनेको छोटो समयको अचानक तेज हावा हो।", capGust:"हरेक दिनको सबैभन्दा तेज झोक्का (mph)", capWaves:"हरेक दिनको सबैभन्दा अग्लो छाल (ft)", capRain:"हरेक दिनको जम्मा वर्षा (mm)", tapDay:"विवरण हेर्न कुनै दिनमा ट्याप गर्नुहोस्", past:"बितेका दिन", forecast:"पूर्वानुमान", live:"लाइभ", waves:"छाल", rainToday:"आजको वर्षा", outlook:"अर्को 5 दिनको सबैभन्दा तेज झोक्का (mph)", waveOutlook:"अर्को 5 दिनको सबैभन्दा अग्लो छाल (ft)", cyc:"चक्रवात कानी: ताजा जानकारी", openFull:"पूरा पृष्ठ खोल्नुहोस्", today:"आज", tomorrow:"भोलि", yesterday:"हिजो", rain:"वर्षा", wind:"हावा", sun:"घाम",
       rainTotal:"जम्मा वर्षा", maxWind:"अधिकतम हावा", gust:"झोक्का", sunshine:"घामको समय", sunTimes:"सूर्योदय / सूर्यास्त", chance:"सम्भावना", hrs:"घ", now:"अहिले",
       sample:"नमुना डाटा", model:"मोडेल डाटा", sunLeg:"घामको तीव्रता", note:"यो मोडेल अनुमान हो, मापन गरिएको होइन।" },
-    si: { title:"කුල්හුධුෆුෂි නගර සජීවී කැමරාව", camSE:"කැමරාව ගිණිකොණ දෙසට", by:"ව්‍යාපෘතියක්:", place:"කුල්හුධුෆුෂි", live:"සජීවී", waves:"රළ", rainToday:"අද වැසි", outlook:"ඉදිරි දින 5 ඉහළම හදිසි සුළඟ (mph)", waveOutlook:"ඉදිරි දින 5 ඉහළම රළ (ft)", cyc:"කානි සුළි කුණාටුව: නවතම තොරතුරු", openFull:"සම්පූර්ණ පිටුව විවෘත කරන්න", today:"අද", tomorrow:"හෙට", yesterday:"ඊයේ", rain:"වැස්ස", wind:"සුළඟ", sun:"අව්ව",
+    si: { title:"කුල්හුධුෆුෂි නගර සජීවී කැමරාව", camSE:"කැමරාව ගිණිකොණ දෙසට", by:"ව්‍යාපෘතියක්:", place:"කුල්හුධුෆුෂි", windNow:"දැන් සුළඟ (සාමාන්‍ය)", gustNow:"දැන් හදිසි සුළං (හදිසියේ තද)", wavesNow:"දැන් රළ", gustHelp:"හදිසි සුළං යනු කෙටි වේලාවක් සඳහා හදිසියේ හමන තද සුළඟයි.", capGust:"දිනපතා ඉහළම හදිසි සුළඟ (mph)", capWaves:"දිනපතා ඉහළම රළ (ft)", capRain:"දිනපතා මුළු වැසි (mm)", tapDay:"විස්තර බැලීමට දිනයක් ඔබන්න", past:"පසුගිය", forecast:"අනාවැකිය", live:"සජීවී", waves:"රළ", rainToday:"අද වැසි", outlook:"ඉදිරි දින 5 ඉහළම හදිසි සුළඟ (mph)", waveOutlook:"ඉදිරි දින 5 ඉහළම රළ (ft)", cyc:"කානි සුළි කුණාටුව: නවතම තොරතුරු", openFull:"සම්පූර්ණ පිටුව විවෘත කරන්න", today:"අද", tomorrow:"හෙට", yesterday:"ඊයේ", rain:"වැස්ස", wind:"සුළඟ", sun:"අව්ව",
       rainTotal:"මුළු වැසි", maxWind:"උපරිම සුළඟ", gust:"හදිසි සුළං", sunshine:"අව් පැය", sunTimes:"හිරු නැගීම / බැසීම", chance:"හැකියාව", hrs:"පැ", now:"දැන්",
       sample:"නියැදි දත්ත", model:"මාදිලි දත්ත", sunLeg:"අව්වේ තීව්‍රතාව", note:"මෙය මාදිලි අනුමානයකි, මැනූ දත්ත නොවේ." },
-    ta: { title:"குல்ஹுதுஃபுஷி நகர நேரலை கேமரா", camSE:"கேமரா தென்கிழக்கு நோக்கி", by:"ஒரு திட்டம்:", place:"குல்ஹுதுஃபுஷி", live:"நேரலை", waves:"அலைகள்", rainToday:"இன்றைய மழை", outlook:"அடுத்த 5 நாட்களின் அதிகபட்ச வேகமான காற்று (mph)", waveOutlook:"அடுத்த 5 நாட்களின் உயர்ந்த அலைகள் (ft)", cyc:"கானி புயல்: சமீபத்திய தகவல்", openFull:"முழுப் பக்கத்தைத் திற", today:"இன்று", tomorrow:"நாளை", yesterday:"நேற்று", rain:"மழை", wind:"காற்று", sun:"வெயில்",
+    ta: { title:"குல்ஹுதுஃபுஷி நகர நேரலை கேமரா", camSE:"கேமரா தென்கிழக்கு நோக்கி", by:"ஒரு திட்டம்:", place:"குல்ஹுதுஃபுஷி", windNow:"இப்போதைய காற்று (சராசரி)", gustNow:"இப்போதைய வேகமான காற்று (திடீர் வீச்சு)", wavesNow:"இப்போதைய அலைகள்", gustHelp:"வேகமான காற்று என்பது குறுகிய நேரத் திடீர் வலுவான காற்று.", capGust:"ஒவ்வொரு நாளின் அதிகபட்ச வேகமான காற்று (mph)", capWaves:"ஒவ்வொரு நாளின் உயர்ந்த அலைகள் (ft)", capRain:"ஒவ்வொரு நாளின் மொத்த மழை (mm)", tapDay:"விவரங்களுக்கு ஒரு நாளைத் தொடவும்", past:"கடந்த நாட்கள்", forecast:"முன்னறிவிப்பு", live:"நேரலை", waves:"அலைகள்", rainToday:"இன்றைய மழை", outlook:"அடுத்த 5 நாட்களின் அதிகபட்ச வேகமான காற்று (mph)", waveOutlook:"அடுத்த 5 நாட்களின் உயர்ந்த அலைகள் (ft)", cyc:"கானி புயல்: சமீபத்திய தகவல்", openFull:"முழுப் பக்கத்தைத் திற", today:"இன்று", tomorrow:"நாளை", yesterday:"நேற்று", rain:"மழை", wind:"காற்று", sun:"வெயில்",
       rainTotal:"மொத்த மழை", maxWind:"அதிகபட்ச காற்று", gust:"வேகமான காற்று", sunshine:"வெயில் நேரம்", sunTimes:"சூரிய உதயம் / அஸ்தமனம்", chance:"வாய்ப்பு", hrs:"மணி", now:"இப்போது",
       sample:"மாதிரி தரவு", model:"மாடல் தரவு", sunLeg:"வெயிலின் தீவிரம்", note:"இது மாடல் மதிப்பீடு, அளவிடப்பட்ட தரவு அல்ல." },
-    ml: { title:"കുൽഹുദുഫുഷി സിറ്റി ലൈവ് ക്യാമറ", camSE:"ക്യാമറ തെക്കുകിഴക്കോട്ട്", by:"ഒരു പ്രോജക്റ്റ്:", place:"കുൽഹുദുഫുഷി", live:"ലൈവ്", waves:"തിരമാല", rainToday:"ഇന്നത്തെ മഴ", outlook:"അടുത്ത 5 ദിവസത്തെ ഏറ്റവും ശക്തമായ കാറ്റ് (mph)", waveOutlook:"അടുത്ത 5 ദിവസത്തെ ഉയർന്ന തിരമാല (ft)", cyc:"കാനി ചുഴലിക്കാറ്റ്: ഏറ്റവും പുതിയ വിവരം", openFull:"പൂർണ്ണ പേജ് തുറക്കുക", today:"ഇന്ന്", tomorrow:"നാളെ", yesterday:"ഇന്നലെ", rain:"മഴ", wind:"കാറ്റ്", sun:"വെയിൽ",
+    ml: { title:"കുൽഹുദുഫുഷി സിറ്റി ലൈവ് ക്യാമറ", camSE:"ക്യാമറ തെക്കുകിഴക്കോട്ട്", by:"ഒരു പ്രോജക്റ്റ്:", place:"കുൽഹുദുഫുഷി", windNow:"ഇപ്പോഴത്തെ കാറ്റ് (ശരാശരി)", gustNow:"ഇപ്പോഴത്തെ ഗസ്റ്റ് (പെട്ടെന്നുള്ള ശക്തമായ കാറ്റ്)", wavesNow:"ഇപ്പോഴത്തെ തിരമാല", gustHelp:"ഗസ്റ്റ് എന്നാൽ കുറച്ച് നേരത്തേക്ക് പെട്ടെന്ന് ശക്തമാകുന്ന കാറ്റാണ്.", capGust:"ഓരോ ദിവസത്തെയും ശക്തമായ ഗസ്റ്റ് (mph)", capWaves:"ഓരോ ദിവസത്തെയും ഉയർന്ന തിരമാല (ft)", capRain:"ഓരോ ദിവസത്തെയും ആകെ മഴ (mm)", tapDay:"വിവരങ്ങൾക്ക് ഒരു ദിവസം തൊടുക", past:"കഴിഞ്ഞ ദിവസങ്ങൾ", forecast:"പ്രവചനം", live:"ലൈവ്", waves:"തിരമാല", rainToday:"ഇന്നത്തെ മഴ", outlook:"അടുത്ത 5 ദിവസത്തെ ഏറ്റവും ശക്തമായ കാറ്റ് (mph)", waveOutlook:"അടുത്ത 5 ദിവസത്തെ ഉയർന്ന തിരമാല (ft)", cyc:"കാനി ചുഴലിക്കാറ്റ്: ഏറ്റവും പുതിയ വിവരം", openFull:"പൂർണ്ണ പേജ് തുറക്കുക", today:"ഇന്ന്", tomorrow:"നാളെ", yesterday:"ഇന്നലെ", rain:"മഴ", wind:"കാറ്റ്", sun:"വെയിൽ",
       rainTotal:"ആകെ മഴ", maxWind:"പരമാവധി കാറ്റ്", gust:"ഗസ്റ്റ്", sunshine:"വെയിൽ സമയം", sunTimes:"സൂര്യോദയം / അസ്തമയം", chance:"സാധ്യത", hrs:"മ", now:"ഇപ്പോൾ",
       sample:"സാമ്പിൾ ഡാറ്റ", model:"മോഡൽ ഡാറ്റ", sunLeg:"വെയിലിന്റെ തീവ്രത", note:"ഇത് മോഡൽ കണക്കാണ്, അളന്ന വിവരമല്ല." }
   };
@@ -208,7 +220,7 @@
     document.documentElement.lang = lang === "dv" ? "dv" : lang;
     $("h2").textContent = tr("title"); document.title = tr("title");
     $("langname").textContent = nameOf(lang); $("place").textContent = tr("place");
-    $("facing").textContent = tr("camSE"); $("by").textContent = tr("by"); $("l2").textContent = tr("gust"); $("l3").textContent = tr("waves"); $("l4").textContent = tr("rainToday");
+    $("facing").textContent = tr("camSE"); $("by").textContent = tr("by"); $("lwind").textContent = tr("windNow"); $("ghelp").textContent = tr("gustHelp"); $("tapd").textContent = tr("tapDay"); $("l2").textContent = tr("gustNow"); $("l3").textContent = tr("wavesNow"); $("l4").textContent = tr("rainToday");
     var sb = document.querySelectorAll("#seg button"); sb[0].textContent = tr("gust"); sb[1].textContent = tr("waves"); sb[2].textContent = tr("rain");
     if (D) { setTexts(); render(); }
   }
@@ -286,6 +298,7 @@
       card("s", tr("sunshine"), ((d.sunshine_duration[s] || 0) / 3600).toFixed(1), tr("hrs"), "UV " + Math.round(d.uv_index_max[s])) +
       card("s", tr("sunTimes"), "<bdi dir='ltr'>" + hm(d.sunrise[s]) + " / " + hm(d.sunset[s]) + "</bdi>", "", "");
     $("chead").textContent = dayLabel(s) + " · " + dateName(new Date(d.time[s] + "T00:00:00"));
+    $("chd").textContent = dayLabel(s) + " · " + dateName(new Date(d.time[s] + "T00:00:00"));
     drawChart(); updateNow(); buildBars();
   }
 
@@ -368,7 +381,12 @@
     }
     $("bars").innerHTML = h;
     var segs = document.querySelectorAll("#seg button"); [].forEach.call(segs, function (b) { b.setAttribute("aria-pressed", b.dataset.m === bm); });
-    $("cap7").textContent = (bm === "gust" ? tr("gust") + " (mph)" : bm === "waves" ? tr("waves") + " (ft)" : tr("rain") + " (mm)");
+    $("cap7").textContent = tr(bm === "gust" ? "capGust" : bm === "waves" ? "capWaves" : "capRain");
+    var pf = "", nn = nowIdx(), tot = D.daily.time.length;
+    if (nn > 0) pf += '<span style="grid-column:span ' + nn + '">' + tr("past") + '</span>';
+    pf += '<span class="t">' + tr("today") + '</span>';
+    if (tot - nn - 1 > 0) pf += '<span class="f" style="grid-column:span ' + (tot - nn - 1) + '">' + tr("forecast") + '</span>';
+    $("pf").innerHTML = pf;
   }
   $("bars").addEventListener("click", function (e) { var b = e.target.closest(".bd"); if (!b) return; sel = +b.dataset.i; render(); });
   $("seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; bm = b.dataset.m; buildBars(); });
