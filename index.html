@@ -417,7 +417,7 @@
       snapBusy = false;
       var go = function () {
         $("snap").src = im.src;
-        var d = new Date(); snapAt = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+        snapAt = new Date().toLocaleTimeString("en-GB", { timeZone: "Indian/Maldives", hour12: false });
         $("snapt").innerHTML = tr("upd") + ' <bdi dir="ltr">' + snapAt + '</bdi>';
       };
       if (im.decode) im.decode().then(go, go); else go();
