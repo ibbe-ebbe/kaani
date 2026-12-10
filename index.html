@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kulhudhuffushi City Live Camera</title>
-<meta name="description" content="Live camera view of Kulhudhuffushi City. A project by eehaab.com">
+<meta name="description" content="Live camera view of Kulhudhuffushi City, facing south-east, with live wind. A project by eehaab.com">
 <style>
   html, body { margin: 0; min-height: 100%; background: #0b0b0c; color: #eee; font-family: system-ui, -apple-system, sans-serif; }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 12px; }
@@ -16,19 +16,31 @@
   @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
   .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .video .live { position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; }
-  .wind { display: flex; gap: 10px; margin-top: 12px; }
-  .wind .card { flex: 1; background: #141416; border: 1px solid #232327; border-radius: 10px; padding: 10px 12px; text-align: center; }
-  .wind .label { font-size: 12px; color: #8a8a8f; margin-bottom: 4px; }
-  .wind .val { font-size: 20px; font-weight: 600; }
-  .wind .unit { font-size: 12px; color: #8a8a8f; font-weight: 400; }
-  .arrow { display: inline-block; transition: transform .4s; }
+  .badges { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+  .facing { display: inline-flex; align-items: center; background: rgba(0,0,0,.55); border: 1px solid #ffffff33; color: #ddd; font-weight: 600; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+
+  details.wx { margin-top: 12px; }
+  details.wx > summary { cursor: pointer; list-style: none; background: #141416; border: 1px solid #232327; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  details.wx > summary::-webkit-details-marker { display: none; }
+  details.wx > summary::after { content: "\25BE"; color: #8a8a8f; transition: transform .2s; }
+  details.wx[open] > summary::after { transform: rotate(180deg); }
+  .windpanel { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; background: #141416; border: 1px solid #232327; border-radius: 12px; padding: 14px; }
+  .dial { flex: none; width: 230px; height: 230px; }
+  .dial svg { width: 100%; height: 100%; display: block; }
+  .dial .needle { transition: transform .8s cubic-bezier(.3,1.4,.5,1); transform-origin: 100px 100px; }
+  .stats { flex: 1; min-width: 210px; }
+  .bf { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #222; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
+  .row .k { font-size: 13px; color: #8a8a8f; }
+  .row .n { font-size: 15px; }
+  .row .n b { font-size: 24px; font-weight: 700; }
+  .bar { position: relative; height: 8px; border-radius: 6px; background: #232327; margin-top: 4px; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; transition: width .8s, background .8s; }
+  .scale { display: flex; justify-content: space-between; font-size: 10px; color: #55555b; margin-top: 3px; }
+  .rel { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #232327; font-size: 13px; }
+  .rel .k { color: #8a8a8f; }
+  .arrow { display: inline-block; transition: transform .6s; }
   .wind-note { font-size: 12px; color: #6f6f75; text-align: center; margin-top: 6px; }
-  .storm { margin-top: 22px; }
-  .storm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .storm-head h2 { font-size: 18px; margin: 0; font-weight: 700; }
-  .storm-head a { font-size: 14px; color: #8ab4ff; text-decoration: none; }
-  .storm iframe { display: block; width: 100%; height: 1100px; border: 0; border-radius: 12px; background: #fff; }
   footer { font-size: 13px; color: #8a8a8f; margin: 14px 0 20px; text-align: center; }
   footer a { color: #8ab4ff; text-decoration: none; }
 </style>
@@ -39,53 +51,112 @@
       <h1>Kulhudhuffushi City Live Camera</h1>
     </header>
     <div class="video">
-      <div class="live"><i class="dot"></i><span class="t">LIVE</span></div>
+      <div class="badges">
+        <div class="live"><i class="dot"></i><span class="t">LIVE</span></div>
+        <div class="facing">Camera facing SE</div>
+      </div>
       <iframe
         src="https://cam.eehaab.com/stream.html?src=cam&media=video"
         allow="autoplay; fullscreen"
         allowfullscreen></iframe>
     </div>
-    <div class="wind">
-      <div class="card">
-        <div class="label">Wind</div>
-        <div class="val"><span id="ws">--</span> <span class="unit">mph</span></div>
+
+    <details class="wx">
+    <summary id="wsum">Wind &amp; weather &mdash; tap to view</summary>
+    <section class="windpanel">
+      <div class="dial">
+        <svg viewBox="-10 -10 220 220" role="img" aria-label="Wind compass">
+          <circle cx="100" cy="100" r="84" fill="#101013" stroke="#2a2a30" stroke-width="2"/>
+          <path id="fov" fill="rgba(138,180,255,.14)" stroke="rgba(138,180,255,.45)" stroke-width="1"/>
+          <g id="ticks"></g>
+          <g font-size="11" font-weight="700" fill="#9a9aa2" text-anchor="middle" dominant-baseline="middle">
+            <text x="100" y="1" fill="#ff6b6b">N</text>
+            <text x="199" y="100">E</text>
+            <text x="100" y="199">S</text>
+            <text x="1" y="100">W</text>
+          </g>
+          <text id="camlbl" font-size="9" font-weight="700" fill="#8ab4ff" text-anchor="middle" dominant-baseline="middle">CAM</text>
+          <g class="needle" id="needle">
+            <line id="nl" x1="100" y1="18" x2="100" y2="60" stroke="#6bd968" stroke-width="3" stroke-linecap="round"/>
+            <polygon id="nh" points="100,72 91,57 109,57" fill="#6bd968"/>
+            <circle id="nc" cx="100" cy="16" r="6" fill="#6bd968"/>
+          </g>
+          <text id="dialnum" x="100" y="112" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">--</text>
+          <text x="100" y="130" font-size="11" fill="#8a8a8f" text-anchor="middle">mph</text>
+        </svg>
       </div>
-      <div class="card">
-        <div class="label">Gusts</div>
-        <div class="val"><span id="wg">--</span> <span class="unit">mph</span></div>
+      <div class="stats">
+        <div class="bf" id="bf">Loading wind&hellip;</div>
+        <div class="row"><span class="k">Wind</span><span class="n"><b id="ws">--</b> mph</span></div>
+        <div class="bar"><i id="wsb"></i></div>
+        <div class="row"><span class="k">Gusts</span><span class="n"><b id="wg">--</b> mph</span></div>
+        <div class="bar"><i id="wgb"></i></div>
+        <div class="scale"><span>0</span><span>15</span><span>30</span><span>45</span><span>60+ mph</span></div>
+        <div class="row"><span class="k">Wind from</span><span class="n"><b id="wd" style="font-size:18px">--</b></span></div>
+        <div class="rel">
+          <span class="k">In camera view:</span>
+          <span class="arrow" id="ra">&#8593;</span>
+          <b id="rt">--</b>
+        </div>
       </div>
-      <div class="card">
-        <div class="label">Direction</div>
-        <div class="val"><span class="arrow" id="wa">&#8593;</span> <span id="wd">--</span></div>
-      </div>
-    </div>
-    <div class="wind-note" id="wn">Wind data: Open-Meteo</div>
-    <section class="storm">
-      <div class="storm-head">
-        <h2>Storm updates</h2>
-        <a href="https://kulhudhuffushi.app/storm/" target="_blank" rel="noopener">Open full page &rsaquo;</a>
-      </div>
-      <iframe src="https://kulhudhuffushi.app/storm/" title="Storm updates for Kulhudhuffushi" loading="lazy"></iframe>
     </section>
+    <div class="wind-note" id="wn">Wind data: Open-Meteo</div>
+    </details>
     <footer>A project by <a href="https://eehaab.com">eehaab.com</a></footer>
   </div>
   <script>
     (function () {
-      var URL = "https://api.open-meteo.com/v1/forecast?latitude=6.622&longitude=73.07&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=mph&timezone=Indian%2FMaldives";
+      var API = "https://api.open-meteo.com/v1/forecast?latitude=6.622&longitude=73.07&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=mph&timezone=Indian%2FMaldives";
+      var FACING = 135;  // camera looks south-east (compass degrees)
+      var FOV = 35;      // half of the drawn view angle
+      var CX = 100, CY = 100;
       var dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+      var rel8 = ["away from camera","away, to the right","left to right","toward camera, to the right","toward camera","toward camera, to the left","right to left","away, to the left"];
+      var bft = [[1,"Calm"],[4,"Light air"],[8,"Light breeze"],[13,"Gentle breeze"],[19,"Moderate breeze"],[25,"Fresh breeze"],[32,"Strong breeze"],[39,"Near gale"],[47,"Gale"],[55,"Strong gale"],[64,"Storm"],[73,"Violent storm"],[999,"Hurricane force"]];
       function $(id) { return document.getElementById(id); }
+      function pt(r, deg) { var a = deg * Math.PI / 180; return [CX + r * Math.sin(a), CY - r * Math.cos(a)]; }
+      function color(m) { return m < 13 ? "#6bd968" : m < 25 ? "#f2d14b" : m < 39 ? "#ff9f3d" : "#ff4d4d"; }
+      function name(m) { for (var i = 0; i < bft.length; i++) if (m < bft[i][0]) return bft[i][1]; return ""; }
+
+      // static dial parts: tick marks and the camera view wedge
+      var t = "";
+      for (var i = 0; i < 16; i++) {
+        var a = i * 22.5, len = i % 4 === 0 ? 9 : 5, p1 = pt(84, a), p2 = pt(84 - len, a);
+        t += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="#3a3a42" stroke-width="' + (i % 4 === 0 ? 2 : 1) + '"/>';
+      }
+      $("ticks").innerHTML = t;
+      var f1 = pt(84, FACING - FOV), f2 = pt(84, FACING + FOV);
+      $("fov").setAttribute("d", "M100,100 L" + f1[0].toFixed(1) + "," + f1[1].toFixed(1) + " A84,84 0 0 1 " + f2[0].toFixed(1) + "," + f2[1].toFixed(1) + " Z");
+      var cl = pt(62, FACING);
+      $("camlbl").setAttribute("x", cl[0].toFixed(1));
+      $("camlbl").setAttribute("y", cl[1].toFixed(1));
+
       function update() {
-        fetch(URL).then(function (r) { return r.json(); }).then(function (j) {
-          var c = j.current;
-          $("ws").textContent = Math.round(c.wind_speed_10m);
-          $("wg").textContent = Math.round(c.wind_gusts_10m);
-          var deg = c.wind_direction_10m;
-          $("wd").textContent = dirs[Math.round(deg / 22.5) % 16] + " " + Math.round(deg) + "°";
-          // wind_direction is where the wind comes FROM, so the arrow points the way it blows
-          $("wa").style.transform = "rotate(" + (deg + 180) + "deg)";
+        fetch(API).then(function (r) { return r.json(); }).then(function (j) {
+          var c = j.current, ws = c.wind_speed_10m, wg = c.wind_gusts_10m, deg = c.wind_direction_10m, col = color(wg);
+          $("ws").textContent = Math.round(ws);
+          $("wg").textContent = Math.round(wg);
+          $("dialnum").textContent = Math.round(ws);
+          $("bf").textContent = name(ws);
+          $("bf").style.color = color(ws);
+          $("bf").style.border = "1px solid " + color(ws) + "55";
+          $("wsb").style.width = Math.min(ws / 60, 1) * 100 + "%";
+          $("wsb").style.background = color(ws);
+          $("wgb").style.width = Math.min(wg / 60, 1) * 100 + "%";
+          $("wgb").style.background = color(wg);
+          // needle sits where the wind comes FROM, and points into the dial
+          $("needle").style.transform = "rotate(" + deg + "deg)";
+          ["nl", "nh", "nc"].forEach(function (id) { $(id).setAttribute(id === "nl" ? "stroke" : "fill", col); });
+          $("wd").textContent = dirs[Math.round(deg / 22.5) % 16] + " (" + Math.round(deg) + "°)";
+          // direction the wind blows, relative to where the camera looks (up = away from camera)
+          var rel = (((deg + 180 - FACING) % 360) + 360) % 360;
+          $("ra").style.transform = "rotate(" + rel + "deg)";
+          $("rt").textContent = rel8[Math.round(rel / 45) % 8];
+          $("wsum").textContent = "Wind " + Math.round(ws) + " mph · gusts " + Math.round(wg) + " · from " + dirs[Math.round(deg / 22.5) % 16];
           $("wn").textContent = "Wind data: Open-Meteo · updated " + c.time.slice(11, 16);
         }).catch(function () {
           $("wn").textContent = "Wind data unavailable";
+          $("bf").textContent = "Wind data unavailable";
         });
       }
       update();
